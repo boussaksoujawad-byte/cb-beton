@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C.B — Contrôle de Béton+</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #1c2330;
+  --border: #30363d;
+  --accent: #f0a500;
+  --accent2: #e05c1a;
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --ce-dark: #1a2332;
+  --ce-blue: #1e3a5f;
+  --ce-steel: #2d4a6b;
+  --ce-concrete: #8a9bb0;
+  --ce-yellow: #c8a84b;
+  --ce-orange: #c4622d;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Barlow',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+/* HEADER */
+header {
+  background:var(--ce-dark);
+  border-bottom:3px solid var(--ce-yellow);
+  padding:0 1.5rem;
+  display:flex; align-items:center; justify-content:space-between;
+  height:60px; position:sticky; top:0; z-index:100;
+  box-shadow:0 2px 12px rgba(0,0,0,0.5);
+}
+.logo { display:flex; align-items:center; gap:0.6rem; }
+.logo-badge {
+  background:linear-gradient(135deg,var(--ce-yellow),var(--ce-orange));
+  color:#000; font-family:'Barlow Condensed',sans-serif; font-weight:900;
+  font-size:1.3rem; padding:0.2rem 0.55rem; border-radius:4px;
+}
+.logo-text { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1rem; color:#aab4c0; letter-spacing:0.08em; text-transform:uppercase; line-height:1.2; }
+.logo-text span { color:var(--ce-yellow); }
+.date-badge {
+  background:var(--ce-blue); border:1px solid var(--ce-steel);
+  border-radius:6px; padding:0.3rem 0.7rem; font-size:0.82rem; color:#aab4c0;
+  display:flex; align-items:center; gap:0.35rem;
+}
+.date-badge input[type="date"] { background:transparent; border:none; color:var(--text); font-family:'Barlow',sans-serif; font-size:0.82rem; outline:none; cursor:pointer; }
+.date-badge input[type="date"]::-webkit-calendar-picker-indicator { filter:invert(0.6); cursor:pointer; }
+
+/* PAGES */
+.page { display:none; }
+.page.active { display:block; }
+
+/* MAIN PAGE */
+.main-container { max-width:680px; margin:0 auto; padding:1.5rem; }
+.page-title { font-family:'Barlow Condensed',sans-serif; font-size:2rem; font-weight:700; margin-bottom:0.2rem; }
+.page-title span { color:var(--ce-yellow); }
+.page-subtitle { color:var(--text-muted); font-size:0.88rem; margin-bottom:1.5rem; }
+
+.class-label { font-size:0.72rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.5rem; }
+.class-buttons { display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:1.5rem; }
+.class-btn { background:var(--ce-blue); border:1px solid var(--ce-steel); color:#aab4c0; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1rem; padding:0.35rem 0.9rem; border-radius:5px; cursor:pointer; transition:all 0.15s; }
+.class-btn:hover { border-color:var(--ce-yellow); color:var(--ce-yellow); }
+.class-btn.active { background:var(--ce-yellow); border-color:var(--ce-yellow); color:#000; }
+
+.form-card { background:var(--ce-dark); border:1px solid var(--ce-steel); border-radius:8px; overflow:hidden; margin-bottom:1.5rem; }
+.form-card-header { background:var(--ce-blue); border-bottom:1px solid var(--ce-steel); padding:0.75rem 1.25rem; display:flex; align-items:center; gap:0.5rem; }
+.form-card-header-dot { width:8px; height:8px; border-radius:50%; background:var(--ce-yellow); }
+.form-card-header h3 { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:0.9rem; letter-spacing:0.08em; text-transform:uppercase; color:#aab4c0; }
+.form-card-body { padding:1.25rem; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem; }
+.form-group { display:flex; flex-direction:column; gap:0.3rem; }
+.form-group.full { grid-column:1/-1; }
+label { font-size:0.72rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-muted); }
+input[type="text"] { background:var(--ce-blue); border:1px solid var(--ce-steel); border-radius:5px; padding:0.55rem 0.7rem; color:var(--text); font-family:'Barlow',sans-serif; font-size:0.92rem; outline:none; transition:border-color 0.15s; }
+input[type="text"]:focus { border-color:var(--ce-yellow); }
+
+.elements-label { font-size:0.72rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.6rem; }
+.element-btn { width:100%; background:var(--ce-dark); border:1px solid var(--ce-steel); border-left:4px solid var(--ce-yellow); border-radius:7px; padding:0.9rem 1.25rem; color:var(--text); font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1.05rem; letter-spacing:0.08em; text-transform:uppercase; text-align:left; cursor:pointer; transition:all 0.15s; display:flex; align-items:center; gap:0.75rem; }
+.element-btn:hover { background:var(--ce-blue); transform:translateX(4px); }
+.element-btn-icon { width:30px; height:30px; background:linear-gradient(135deg,var(--ce-yellow),var(--ce-orange)); border-radius:5px; display:flex; align-items:center; justify-content:center; font-size:0.85rem; color:#000; font-weight:900; }
+
+/* POTEAU PAGE */
+.poteau-container { max-width:1000px; margin:0 auto; padding:1.5rem; }
+.back-btn { background:transparent; border:1px solid var(--ce-steel); color:var(--text-muted); padding:0.35rem 0.9rem; border-radius:5px; cursor:pointer; font-family:'Barlow',sans-serif; font-size:0.82rem; margin-bottom:1.25rem; display:inline-flex; align-items:center; gap:0.4rem; transition:all 0.15s; }
+.back-btn:hover { border-color:var(--ce-yellow); color:var(--ce-yellow); }
+.poteau-title { font-family:'Barlow Condensed',sans-serif; font-size:1.7rem; font-weight:700; margin-bottom:0.2rem; }
+.poteau-title span { color:var(--ce-yellow); }
+.poteau-meta { color:var(--text-muted); font-size:0.83rem; margin-bottom:1.25rem; }
+
+/* CE TABLE */
+.ce-table-wrapper { background:var(--ce-dark); border:2px solid var(--ce-steel); border-radius:8px; overflow:hidden; margin-bottom:1.25rem; box-shadow:0 4px 20px rgba(0,0,0,0.4); }
+.ce-table-title { background:var(--ce-blue); border-bottom:2px solid var(--ce-yellow); padding:0.6rem 1rem; display:flex; align-items:center; justify-content:space-between; }
+.ce-table-title-left { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:0.95rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ce-yellow); }
+.ce-table-title-right { font-size:0.78rem; color:#aab4c0; }
+
+.ce-table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+.ce-table thead tr:first-child { background:#162032; }
+.ce-table thead tr:first-child th { padding:0.5rem 0.4rem; text-align:center; font-size:0.68rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--ce-concrete); border-bottom:1px solid var(--ce-steel); border-right:1px solid var(--ce-steel); }
+.ce-table thead tr:first-child th:last-child { border-right:none; }
+.ce-table thead tr.sub-header th { background:var(--ce-blue); padding:0.35rem 0.4rem; font-size:0.65rem; font-weight:600; color:#aab4c0; border-bottom:2px solid var(--ce-yellow); border-right:1px solid var(--ce-steel); text-align:center; }
+.ce-table thead tr.sub-header th:last-child { border-right:none; }
+
+.ce-table tbody tr { border-bottom:1px solid rgba(45,74,107,0.4); transition:background 0.1s; }
+.ce-table tbody tr:hover { background:rgba(30,58,95,0.3); }
+.ce-table td { padding:0.4rem 0.4rem; border-right:1px solid rgba(45,74,107,0.4); text-align:center; vertical-align:middle; }
+.ce-table td:last-child { border-right:none; }
+
+.td-poteau-num { background:rgba(30,58,95,0.5); font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:0.95rem; color:var(--ce-yellow); min-width:50px; border-right:2px solid var(--ce-steel) !important; }
+.td-angle { color:#aab4c0; font-size:0.78rem; font-style:italic; min-width:75px; }
+
+.val-input { background:var(--ce-blue); border:1px solid var(--ce-steel); border-radius:3px; padding:0.28rem 0.2rem; color:var(--text); font-family:'Barlow',sans-serif; font-size:0.82rem; width:46px; outline:none; text-align:center; transition:border-color 0.12s, background 0.12s; }
+.val-input:focus { border-color:var(--ce-yellow); background:#1e3a5f; }
+
+.td-median { background:rgba(200,168,75,0.1); font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1rem; color:var(--ce-yellow); border-left:2px solid var(--ce-steel) !important; min-width:60px; }
+.td-status { font-size:0.7rem; font-weight:700; letter-spacing:0.03em; min-width:90px; padding:0.4rem !important; }
+
+.status-green   { background:rgba(74,124,89,0.25);  color:#6fcf97; }
+.status-yellow  { background:rgba(200,168,75,0.2);  color:#f2c94c; }
+.status-orange  { background:rgba(196,98,45,0.25);  color:#f2994a; }
+.status-red     { background:rgba(166,50,40,0.25);  color:#eb5757; }
+.status-darkred { background:rgba(107,31,31,0.3);   color:#ff8080; }
+
+.ce-table tfoot tr { background:var(--ce-blue); border-top:2px solid var(--ce-yellow); }
+.ce-table tfoot td { padding:0.6rem 0.4rem; font-weight:700; font-size:0.82rem; color:#aab4c0; border-right:1px solid var(--ce-steel); }
+.ce-table tfoot td:last-child { border-right:none; }
+.tfoot-label { color:var(--ce-yellow); font-family:'Barlow Condensed',sans-serif; font-size:0.9rem; letter-spacing:0.06em; text-transform:uppercase; }
+.tfoot-moyen { color:var(--ce-yellow); font-family:'Barlow Condensed',sans-serif; font-size:1.2rem; font-weight:900; }
+
+/* CALC BTN */
+.calc-btn { width:100%; background:linear-gradient(135deg,var(--ce-yellow),var(--ce-orange)); border:none; border-radius:7px; padding:0.85rem; color:#000; font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:1.15rem; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer; transition:opacity 0.15s, transform 0.1s; margin-bottom:1.25rem; }
+.calc-btn:hover { opacity:0.9; transform:translateY(-1px); }
+
+/* RESULT CARD */
+.result-card { background:var(--ce-dark); border:1px solid var(--ce-steel); border-radius:8px; padding:1.25rem; display:none; }
+.result-card.visible { display:block; animation:fadeIn 0.3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.result-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.75rem; }
+.result-lbl { font-size:0.7rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.2rem; }
+.result-val { font-family:'Barlow Condensed',sans-serif; font-size:3rem; font-weight:900; line-height:1; }
+.result-unit { font-size:1rem; color:var(--text-muted); font-weight:400; }
+.result-badge { display:inline-flex; align-items:center; gap:0.4rem; padding:0.4rem 1rem; border-radius:20px; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1rem; letter-spacing:0.06em; }
+.badge-green   { background:rgba(74,124,89,0.2);  color:#6fcf97; border:1px solid rgba(74,124,89,0.4); }
+.badge-yellow  { background:rgba(200,168,75,0.2); color:#f2c94c; border:1px solid rgba(200,168,75,0.4); }
+.badge-orange  { background:rgba(196,98,45,0.2);  color:#f2994a; border:1px solid rgba(196,98,45,0.4); }
+.badge-red     { background:rgba(166,50,40,0.2);  color:#eb5757; border:1px solid rgba(166,50,40,0.4); }
+.badge-darkred { background:rgba(107,31,31,0.2);  color:#ff8080; border:1px solid rgba(107,31,31,0.4); }
+.result-desc { color:var(--text-muted); font-size:0.88rem; padding-top:0.75rem; border-top:1px solid var(--ce-steel); margin-top:0.5rem; }
+.generate-btn { width:100%; background:var(--ce-blue); border:1px solid var(--ce-yellow); border-radius:7px; padding:0.7rem; color:var(--ce-yellow); font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1.05rem; letter-spacing:0.06em; text-transform:uppercase; cursor:pointer; margin-top:1rem; transition:all 0.15s; }
+.generate-btn:hover { background:var(--ce-yellow); color:#000; }
+
+/* RAPPORT PAGE */
+.rapport-container { max-width:760px; margin:0 auto; padding:1.5rem; }
+.facture { background:#fff; color:#1a1a1a; border-radius:10px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,0.5); }
+.facture-header { background:linear-gradient(135deg,#1a2332,#16213e); color:#fff; padding:1.75rem 2.5rem; display:flex; justify-content:space-between; align-items:center; }
+.facture-logo-badge { background:linear-gradient(135deg,#f0a500,#e05c1a); color:#000; font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:2rem; padding:0.2rem 0.6rem; border-radius:4px; display:inline-block; margin-bottom:0.3rem; }
+.facture-logo-sub { font-family:'Barlow Condensed',sans-serif; font-size:0.78rem; letter-spacing:0.12em; color:rgba(255,255,255,0.6); text-transform:uppercase; }
+.facture-meta { text-align:right; font-size:0.82rem; color:rgba(255,255,255,0.7); line-height:1.9; }
+.facture-meta strong { color:#f0a500; }
+.facture-body { padding:1.75rem 2.5rem; }
+.facture-info-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1.25rem; margin-bottom:1.75rem; padding-bottom:1.25rem; border-bottom:2px solid #eee; }
+.facture-info-item { display:flex; flex-direction:column; gap:0.2rem; }
+.facture-info-label { font-size:0.68rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#999; }
+.facture-info-value { font-family:'Barlow Condensed',sans-serif; font-size:1.05rem; font-weight:700; color:#1a2332; }
+.facture-section-title { font-family:'Barlow Condensed',sans-serif; font-size:0.82rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#999; margin-bottom:0.6rem; margin-top:1.25rem; }
+.facture-table { width:100%; border-collapse:collapse; margin-bottom:1.25rem; font-size:0.8rem; }
+.facture-table thead tr { background:#f4f4f4; }
+.facture-table th { padding:0.5rem 0.5rem; text-align:center; font-size:0.65rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#666; border-bottom:2px solid #e0e0e0; }
+.facture-table td { padding:0.4rem 0.5rem; border-bottom:1px solid #f0f0f0; color:#333; text-align:center; }
+.facture-table tr:last-child td { border-bottom:none; }
+.facture-result-box { background:#f8f8f8; border-radius:7px; padding:1.1rem 1.5rem; display:flex; justify-content:space-between; align-items:center; border-left:4px solid #f0a500; margin-bottom:1.25rem; }
+.facture-result-label { font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; color:#888; margin-bottom:0.2rem; }
+.facture-result-value { font-family:'Barlow Condensed',sans-serif; font-size:2.5rem; font-weight:900; color:#1a2332; line-height:1; }
+.facture-result-unit { font-size:1rem; color:#888; font-weight:400; }
+.facture-verdict { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1.05rem; padding:0.45rem 1.1rem; border-radius:20px; letter-spacing:0.05em; }
+.verdict-green  { background:#dcfce7; color:#166534; }
+.verdict-yellow { background:#fef9c3; color:#854d0e; }
+.verdict-orange { background:#fed7aa; color:#9a3412; }
+.verdict-red    { background:#fee2e2; color:#991b1b; }
+.verdict-darkred{ background:#fca5a5; color:#7f1d1d; }
+.facture-footer { background:#f4f4f4; padding:0.9rem 2.5rem; display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:#aaa; }
+.facture-footer strong { color:#f0a500; }
+
+.dl-btn { display:flex; align-items:center; justify-content:center; gap:0.6rem; background:linear-gradient(135deg,var(--ce-yellow),var(--ce-orange)); border:none; border-radius:7px; padding:0.85rem 2rem; color:#000; font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:1.05rem; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer; margin:1.25rem auto 0; transition:opacity 0.15s; }
+.dl-btn:hover { opacity:0.9; }
+
+@media(max-width:600px){
+  .form-row { grid-template-columns:1fr; }
+  .facture-info-grid { grid-template-columns:1fr 1fr; }
+  .facture-header { flex-direction:column; gap:1rem; }
+  .facture-meta { text-align:left; }
+  .val-input { width:38px; font-size:0.75rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-badge">C.B</div>
+    <div class="logo-text">Contrôle de <span>Béton+</span></div>
+  </div>
+  <div class="date-badge">📅&nbsp;<input type="date" id="globalDate"></div>
+</header>
+
+<!-- PAGE 1 -->
+<div class="page active" id="page-main">
+  <div class="main-container">
+    <div class="page-title">Contrôle de <span>Béton</span></div>
+    <div class="page-subtitle">Saisie des informations du chantier</div>
+
+    <div class="class-label">Classe du béton</div>
+    <div class="class-buttons">
+      <button class="class-btn" onclick="selectClass(this,'B10')">B10</button>
+      <button class="class-btn" onclick="selectClass(this,'B15')">B15</button>
+      <button class="class-btn" onclick="selectClass(this,'B20')">B20</button>
+      <button class="class-btn active" onclick="selectClass(this,'B25')">B25</button>
+      <button class="class-btn" onclick="selectClass(this,'B30')">B30</button>
+      <button class="class-btn" onclick="selectClass(this,'B35')">B35</button>
+      <button class="class-btn" onclick="selectClass(this,'B40')">B40</button>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-header">
+        <div class="form-card-header-dot"></div>
+        <h3>Informations Chantier</h3>
+      </div>
+      <div class="form-card-body">
+        <div class="form-row">
+          <div class="form-group"><label>Client</label><input type="text" id="clientName" placeholder="Nom du client"></div>
+          <div class="form-group"><label>Projet</label><input type="text" id="projetName" placeholder="Nom du projet"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group full"><label>Élément Ausculté</label><input type="text" id="elementName" placeholder="Ex: Poteaux RDC..."></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="elements-label">Sélectionner un élément à contrôler</div>
+    <button class="element-btn" onclick="goToPoteau()">
+      <div class="element-btn-icon">P</div><span>Poteau</span>
+    </button>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page-poteau">
+  <div class="poteau-container">
+    <button class="back-btn" onclick="goBack('page-main')">← Retour</button>
+    <div class="poteau-title">Mesures — <span>Poteaux</span></div>
+    <div class="poteau-meta" id="poteauMeta">Saisir 10 valeurs IS par poteau</div>
+
+    <div class="ce-table-wrapper">
+      <div class="ce-table-title">
+        <span class="ce-table-title-left">📋 Fiche de Contrôle — Scléromètre</span>
+        <span class="ce-table-title-right" id="tableSubtitle">—</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="ce-table">
+          <thead>
+            <tr>
+              <th rowspan="2">N° Poteau</th>
+              <th rowspan="2">Angle de frappe</th>
+              <th colspan="10">Valeurs de rebondissement IS</th>
+              <th rowspan="2">Valeur médiane IS</th>
+              <th rowspan="2">Évaluation</th>
+            </tr>
+            <tr class="sub-header">
+              <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+              <th>6</th><th>7</th><th>8</th><th>9</th><th>10</th>
+            </tr>
+          </thead>
+          <tbody id="poteauTableBody"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2" class="tfoot-label">Moyen Général</td>
+              <td colspan="10" style="text-align:right;padding-right:0.75rem;" id="tfootMoyenLabel">—</td>
+              <td class="tfoot-moyen" id="tfootMoyen">—</td>
+              <td id="tfootVerdict" style="font-family:'Barlow Condensed',sans-serif;font-size:0.88rem;font-weight:700;">—</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculer()">⚡ Calculer le Moyen</button>
+
+    <div class="result-card" id="resultCard">
+      <div class="result-top">
+        <div>
+          <div class="result-lbl">Indice Scléromètrique Moyen</div>
+          <div class="result-val" id="resultValue">—<span class="result-unit"> MPa</span></div>
+        </div>
+        <div class="result-badge" id="resultBadge">—</div>
+      </div>
+      <div class="result-desc" id="resultDesc"></div>
+      <button class="generate-btn" onclick="goToRapport()">📋 Générer le Rapport Final</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="page-rapport">
+  <div class="rapport-container">
+    <button class="back-btn" onclick="goBack('page-poteau')">← Retour</button>
+    <div class="facture" id="facturePrint">
+      <div class="facture-header">
+        <div>
+          <div class="facture-logo-badge">C.B</div><br>
+          <span class="facture-logo-sub">Contrôle de Béton+</span>
+        </div>
+        <div class="facture-meta">
+          <div>Date : <strong id="rDate"></strong></div>
+          <div>Classe : <strong id="rClasse"></strong></div>
+          <div>Rapport N° : <strong id="rRef"></strong></div>
+        </div>
+      </div>
+      <div class="facture-body">
+        <div class="facture-info-grid">
+          <div class="facture-info-item"><span class="facture-info-label">Client</span><span class="facture-info-value" id="rClient"></span></div>
+          <div class="facture-info-item"><span class="facture-info-label">Projet</span><span class="facture-info-value" id="rProjet"></span></div>
+          <div class="facture-info-item"><span class="facture-info-label">Élément Ausculté</span><span class="facture-info-value" id="rElement"></span></div>
+        </div>
+        <div class="facture-section-title">Détail des Mesures — Poteaux</div>
+        <table class="facture-table">
+          <thead>
+            <tr>
+              <th>Poteau</th><th>V1</th><th>V2</th><th>V3</th><th>V4</th><th>V5</th>
+              <th>V6</th><th>V7</th><th>V8</th><th>V9</th><th>V10</th><th>Médiane</th><th>Évaluation</th>
+            </tr>
+          </thead>
+          <tbody id="rTableBody"></tbody>
+        </table>
+        <div class="facture-result-box">
+          <div>
+            <div class="facture-result-label">Indice Scléromètrique Moyen</div>
+            <div class="facture-result-value" id="rMoyen">—<span class="facture-result-unit"> MPa</span></div>
+          </div>
+          <div class="facture-verdict" id="rVerdict"></div>
+        </div>
+        <div class="facture-section-title">Barème de Qualité</div>
+        <table class="facture-table">
+          <thead><tr><th>Plage IS (MPa)</th><th>Qualité</th></tr></thead>
+          <tbody>
+            <tr><td>IS ≥ 25</td><td style="color:#166534;font-weight:700">✅ Béton Correct</td></tr>
+            <tr><td>22 ≤ IS &lt; 25</td><td style="color:#854d0e;font-weight:700">⚠️ Béton Acceptable</td></tr>
+            <tr><td>18 ≤ IS &lt; 22</td><td style="color:#9a3412;font-weight:700">⚠️ Médiocre</td></tr>
+            <tr><td>16 ≤ IS &lt; 18</td><td style="color:#991b1b;font-weight:700">❌ Béton Mauvais</td></tr>
+            <tr><td>12 ≤ IS &lt; 16</td><td style="color:#7f1d1d;font-weight:700">❌❌ Béton Très Mauvais</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="facture-footer">
+        <span>Généré par <strong>C.B — Contrôle de Béton+</strong></span>
+        <span id="rFooterDate"></span>
+      </div>
+    </div>
+    <button class="dl-btn" onclick="telecharger()">⬇ Télécharger le Rapport (PDF)</button>
+  </div>
+</div>
+
+<script>
+const state = {
+  classe:'B25', client:'', projet:'', element:'',
+  mesures: Array.from({length:10}, () => Array(10).fill('')),
+  moyen:0, date:''
+};
+
+window.onload = () => {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('globalDate').value = today;
+  state.date = today;
+  document.getElementById('globalDate').addEventListener('change', e => state.date = e.target.value);
+  buildTable();
+};
+
+function selectClass(btn, cls) {
+  document.querySelectorAll('.class-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.classe = cls;
+}
+
+function buildTable() {
+  const tbody = document.getElementById('poteauTableBody');
+  tbody.innerHTML = '';
+  for (let p = 0; p < 10; p++) {
+    const tr = document.createElement('tr');
+    let cells = `<td class="td-poteau-num">P${String(p+1).padStart(2,'0')}</td>`;
+    cells += `<td class="td-angle">Horizontal</td>`;
+    for (let v = 0; v < 10; v++) {
+      cells += `<td><input class="val-input" type="number" min="0" max="100" step="0.1"
+        id="p${p}v${v}" placeholder="—" value="${state.mesures[p][v]}"
+        oninput="state.mesures[${p}][${v}]=this.value"></td>`;
+    }
+    cells += `<td class="td-median" id="med${p}">—</td>`;
+    cells += `<td class="td-status" id="stat${p}">—</td>`;
+    tr.innerHTML = cells;
+    tbody.appendChild(tr);
+  }
+}
+
+function goToPoteau() {
+  state.client  = document.getElementById('clientName').value || 'Non renseigné';
+  state.projet  = document.getElementById('projetName').value || 'Non renseigné';
+  state.element = document.getElementById('elementName').value || 'Poteaux';
+  document.getElementById('poteauMeta').textContent = `${state.client} — ${state.projet} | ${state.element}`;
+  document.getElementById('tableSubtitle').textContent = `${state.element} | ${state.classe}`;
+  showPage('page-poteau');
+}
+function goBack(id) { showPage(id); }
+function goToRapport() { buildRapport(); showPage('page-rapport'); }
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function getQuality(v) {
+  if (v >= 25) return { label:'✅ Béton Correct',  badgeClass:'badge-green',   verdictClass:'verdict-green',   statusClass:'status-green',   short:'valeur acceptée' };
+  if (v >= 22) return { label:'⚠️ Acceptable',     badgeClass:'badge-yellow',  verdictClass:'verdict-yellow',  statusClass:'status-yellow',  short:'acceptable' };
+  if (v >= 18) return { label:'⚠️ Médiocre',       badgeClass:'badge-orange',  verdictClass:'verdict-orange',  statusClass:'status-orange',  short:'médiocre' };
+  if (v >= 16) return { label:'❌ Mauvais',         badgeClass:'badge-red',     verdictClass:'verdict-red',     statusClass:'status-red',     short:'mauvais' };
+  return          { label:'❌❌ Très Mauvais',     badgeClass:'badge-darkred', verdictClass:'verdict-darkred', statusClass:'status-darkred', short:'très mauvais' };
+}
+
+function calculer() {
+  for (let p = 0; p < 10; p++)
+    for (let v = 0; v < 10; v++)
+      state.mesures[p][v] = document.getElementById(`p${p}v${v}`).value;
+
+  const poteauMedians = [];
+
+  for (let p = 0; p < 10; p++) {
+    const vals = state.mesures[p].map(x => parseFloat(x)).filter(x => !isNaN(x));
+    if (vals.length === 0) {
+      document.getElementById(`med${p}`).textContent = '—';
+      document.getElementById(`stat${p}`).textContent = '—';
+      document.getElementById(`stat${p}`).className = 'td-status';
+      continue;
+    }
+    const median = vals.reduce((a,b) => a+b, 0) / vals.length;
+    poteauMedians.push(median);
+    const q = getQuality(median);
+    document.getElementById(`med${p}`).textContent = median.toFixed(1);
+    const statEl = document.getElementById(`stat${p}`);
+    statEl.textContent = q.short;
+    statEl.className = `td-status ${q.statusClass}`;
+  }
+
+  if (poteauMedians.length === 0) { alert('Veuillez saisir au moins une valeur.'); return; }
+
+  const moyen = poteauMedians.reduce((a,b) => a+b, 0) / poteauMedians.length;
+  state.moyen = moyen;
+  const q = getQuality(moyen);
+
+  document.getElementById('tfootMoyenLabel').textContent = `Moyenne de ${poteauMedians.length} poteau(x)`;
+  document.getElementById('tfootMoyen').textContent = moyen.toFixed(2) + ' MPa';
+  const tv = document.getElementById('tfootVerdict');
+  tv.textContent = q.label;
+  tv.style.color = moyen>=25?'#6fcf97':moyen>=22?'#f2c94c':moyen>=18?'#f2994a':moyen>=16?'#eb5757':'#ff8080';
+
+  document.getElementById('resultValue').innerHTML = `${moyen.toFixed(2)}<span class="result-unit"> MPa</span>`;
+  document.getElementById('resultBadge').textContent = q.label;
+  document.getElementById('resultBadge').className = `result-badge ${q.badgeClass}`;
+  document.getElementById('resultDesc').textContent = getDesc(moyen);
+  document.getElementById('resultCard').classList.add('visible');
+}
+
+function getDesc(v) {
+  if (v >= 25) return `IS = ${v.toFixed(2)} MPa ≥ 25 MPa — Le béton présente une résistance satisfaisante.`;
+  if (v >= 22) return `IS = ${v.toFixed(2)} MPa — Entre 22 et 25 MPa. Béton acceptable avec surveillance recommandée.`;
+  if (v >= 18) return `IS = ${v.toFixed(2)} MPa — Entre 18 et 22 MPa. Qualité médiocre, investigations complémentaires conseillées.`;
+  if (v >= 16) return `IS = ${v.toFixed(2)} MPa — Entre 16 et 18 MPa. Béton mauvais, renforcement à envisager.`;
+  return `IS = ${v.toFixed(2)} MPa — Entre 12 et 16 MPa. Béton très mauvais — action urgente requise.`;
+}
+
+function buildRapport() {
+  const d = new Date(state.date || new Date());
+  const dateStr = d.toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
+  const ref = 'CB-' + Date.now().toString().slice(-6);
+  document.getElementById('rDate').textContent    = dateStr;
+  document.getElementById('rClasse').textContent  = state.classe;
+  document.getElementById('rRef').textContent     = ref;
+  document.getElementById('rClient').textContent  = state.client;
+  document.getElementById('rProjet').textContent  = state.projet;
+  document.getElementById('rElement').textContent = state.element;
+  document.getElementById('rFooterDate').textContent = 'Rapport généré le ' + dateStr;
+  document.getElementById('rMoyen').innerHTML = `${state.moyen.toFixed(2)}<span class="facture-result-unit"> MPa</span>`;
+  const q = getQuality(state.moyen);
+  const rv = document.getElementById('rVerdict');
+  rv.textContent = q.label;
+  rv.className = 'facture-verdict ' + q.verdictClass;
+
+  const colorMap = {'verdict-green':'#166534','verdict-yellow':'#854d0e','verdict-orange':'#9a3412','verdict-red':'#991b1b','verdict-darkred':'#7f1d1d'};
+  const tbody = document.getElementById('rTableBody');
+  tbody.innerHTML = '';
+  for (let p = 0; p < 10; p++) {
+    const vals = state.mesures[p].map(x => parseFloat(x));
+    const valid = vals.filter(x => !isNaN(x));
+    if (valid.length === 0) continue;
+    const median = valid.reduce((a,b) => a+b, 0) / valid.length;
+    const qp = getQuality(median);
+    const tr = document.createElement('tr');
+    let cells = `<td style="font-weight:700;text-align:left">P${String(p+1).padStart(2,'0')}</td>`;
+    for (let v = 0; v < 10; v++) cells += `<td>${isNaN(vals[v])?'—':vals[v].toFixed(1)}</td>`;
+    cells += `<td style="font-weight:700">${median.toFixed(2)}</td>`;
+    cells += `<td style="color:${colorMap[qp.verdictClass]};font-weight:600">${qp.label}</td>`;
+    tr.innerHTML = cells;
+    tbody.appendChild(tr);
+  }
+}
+
+function telecharger() {
+  const facture = document.getElementById('facturePrint');
+  const pw = window.open('','_blank');
+  pw.document.write(`<!DOCTYPE html><html><head>
+    <meta charset="UTF-8"><title>Rapport C.B</title>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>body{margin:20px;font-family:'Barlow',sans-serif;background:#fff;}
+    ${document.querySelector('style').innerHTML}
+    @media print{body{background:#fff;margin:0;}}</style>
+    </head><body>${facture.outerHTML}
+    <script>window.onload=()=>{window.print();window.close();}<\/script>
+    </body></html>`);
+  pw.document.close();
+}
+</script>
+</body>
+</html>
